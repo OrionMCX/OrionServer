@@ -12,13 +12,13 @@ using boost::asio::ip::tcp;
 class Server {
 private:
     tcp::acceptor acceptor;
-    uint16_t port;
+    uint32_t port;
 
     void do_accept();
     void handler(const Request& request, Response& response);
 
 public:
-    Server(boost::asio::io_context& io_context, uint16_t port): acceptor(io_context, tcp::endpoint(tcp::v4(), port)), port(port) {
+    Server(boost::asio::io_context& io_context, uint32_t port): acceptor(io_context, tcp::endpoint(tcp::v4(), port)), port(port) {
         do_accept();
     };
 };

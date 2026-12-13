@@ -7,11 +7,8 @@
 #include <boost/asio/ip/address.hpp>
 
 constexpr uint32_t MAX_CHUNK_SIZE = 16 * 1024 * 1024; // 16MB
-const std::string DEFAULT_CONFIG_FILENAME = "config.yaml";
 
-Config::Config() {
-    loadConfig(DEFAULT_CONFIG_FILENAME);
-};
+Config::Config() = default;
 
 void Config::loadConfig(const std::string& filename) {
     try {
@@ -28,9 +25,15 @@ Config& Config::getInstance() {
     return instance;
 }
 
+void Config::loadFromFile(const std::string& filename) {
+    loadConfig(filename);
+    configPath = filename;
+}
+
 void Config::reload() {
     Logger::getInstance().info("Reloading configuration...");
-    loadConfig(DEFAULT_CONFIG_FILENAME);
+    loadConfig(configPath);
+    validate();
 }
 
 void Config::validate() const {
