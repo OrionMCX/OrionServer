@@ -34,30 +34,37 @@ void printUsage(const char* executable) {
 CommandLineOptions parseArguments(int argc, char* argv[]) {
     CommandLineOptions options;
 
-    for (int i = 1; i < argc; ++i) {
-        const std::string argument = argv[i];
+    for (int index = 1; index < argc; index++) {
+        const std::string argument = argv[index];
 
         if (argument == "-h" || argument == "--help") {
             options.showHelp = true;
         } else if (argument == "-c" || argument == "--config") {
-            if (i + 1 >= argc) {
+            if (index + 1 >= argc) {
                 throw std::invalid_argument("Missing configuration file path after " + argument);
             }
 
-            options.configPath = argv[++i];
+            options.configPath = argv[++index];
         } else if (argument == "-p" || argument == "--port") {
-            if (argc > 1) {
-                try {
-                    options.port = static_cast<uint32_t>(std::stoi(argv[1]));
-                } catch (const std::exception& ex) {
-                    std::cerr << "Invalid port number: " << argv[1] << std::endl;
-                    throw std::invalid_argument(std::format("Invalid port number: {}", ex.what()));
+            if (index + 1 >= argc) {
+                throw std::invalid_argument("Missing port number after " + argument);
+            }
+
+            try {
+                size_t parsed = 0;
+                const std::string portArgument = argv[++index];
+                const unsigned long port = std::stoul(portArgument, &parsed);
+
+                if (parsed != portArgument.size() || port < 1 || port > 65535) {
+                    throw std::invalid_argument("Port must be between 1 and 65535");
                 }
+
+                options.port = static_cast<uint32_t>(port);
+            } catch (const std::exception& ex) {
+                throw std::invalid_argument(std::format("Invalid port number: {}", ex.what()));
             }
         } else {
-            throw std::invalid_argument(
-                "Unknown argument: " + argument
-            );
+            throw std::invalid_argument("Unknown argument: " + argument);
         }
     }
 
